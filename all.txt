@@ -1,0 +1,654 @@
+
+RSA
+#include <stdio.h>
+/* Fast modular exponentiation: (base^exp) % mod */
+long long modpow(long long base, long long exp, long long mod) {
+long long result = 1;
+base = base % mod;
+while (exp > 0) {
+if (exp & 1)
+result = (result * base) % mod;
+exp >>= 1;
+base = (base * base) % mod;
+}
+return result;
+}
+int main() {
+/* Small demo primes (use larger primes for real security) */
+long long p = 61, q = 53; /* two primes */
+long long n = p * q; /* modulus n = 3233 */
+long long phi = (p - 1) * (q - 1); /* phi(n) = 3120 */
+long long e = 17; /* public exponent, gcd(e, phi) = 1 */
+long long d = 2753; /* private exponent, e*d mod phi = 1 */
+long long message = 65; /* plaintext, must be < n */
+long long cipher = modpow(message, e, n); /* encryption */
+long long decrypted = modpow(cipher, d, n); /* decryption */
+printf("Original Message : %lld\n", message);
+printf("Public Key (e,n): (%lld, %lld)\n", e, n);
+printf("Private Key (d,n): (%lld, %lld)\n", d, n);
+printf("Encrypted Message: %lld\n", cipher);
+printf("Decrypted Message: %lld\n", decrypted);
+return 0;
+}
+
+
+
+d h
+
+#include <stdio.h>
+/* Fast modular exponentiation */
+long long power(long long base, long long exp, long long mod) {
+long long result = 1;
+base = base % mod;
+while (exp > 0) {
+if (exp & 1) result = (result * base) % mod;
+exp >>= 1;
+base = (base * base) % mod;
+}
+return result;
+}
+int main() {
+long long p, g, a, b;
+printf("Enter a prime number p: ");
+scanf("%lld", &p);
+printf("Enter a primitive root g of p: ");
+scanf("%lld", &g);
+printf("Enter Alice's private key (a): ");
+scanf("%lld", &a);
+printf("Enter Bob's private key (b): ");
+scanf("%lld", &b);
+long long A = power(g, a, p); /* Alice's public key */
+long long B = power(g, b, p); /* Bob's public key */
+long long keyAlice = power(B, a, p); /* Alice computes shared key */
+long long keyBob = power(A, b, p); /* Bob computes shared key */
+printf("\nAlice's public key (A) : %lld\n", A);
+printf("Bob's public key (B) : %lld\n", B);
+printf("Shared key computed by Alice: %lld\n", keyAlice);
+printf("Shared key computed by Bob : %lld\n", keyBob);
+if (keyAlice == keyBob)
+printf("\nKey exchange successful. Shared secret key = %lld\n", keyAlice);
+else
+printf("\nKey exchange failed - keys do not match.\n");
+return 0;
+}
+
+
+ceaser
+Caesar Cipher in C (caesar.c)
+#include <stdio.h>
+#include <string.h>
+void caesarEncrypt(char *text, int shift) {
+shift = ((shift % 26) + 26) % 26; /* normalize shift */
+for (int i = 0; text[i] != '\0'; i++) {
+char ch = text[i];
+if (ch >= 'a' && ch <= 'z')
+text[i] = (char)(((ch - 'a' + shift) % 26) + 'a');
+else if (ch >= 'A' && ch <= 'Z')
+text[i] = (char)(((ch - 'A' + shift) % 26) + 'A');
+/* non-alphabetic characters are left unchanged */
+}
+}
+int main() {
+char text[256];
+int shift;
+printf("Enter plaintext: ");
+fgets(text, sizeof(text), stdin);
+text[strcspn(text, "\n")] = '\0'; /* strip trailing newline */
+printf("Enter shift value: ");
+scanf("%d", &shift);
+char original[256];
+strcpy(original, text);
+caesarEncrypt(text, shift);
+printf("Encrypted text: %s\n", text);
+caesarEncrypt(text, 26 - (shift % 26)); /* decrypt = encrypt with inverse shift */
+printf("Decrypted text: %s\n", text);
+if (strcmp(original, text) == 0)
+printf("Verification OK - decrypted text matches original.\n");
+return 0;
+}
+
+
+
+
+
+Cyber Security Lab | Sets 1–5 | No programming code Page 1
+CYBER SECURITY LAB
+Sets 1–5 | Easy Answers Without Programming Codes
+This edition keeps the Linux, Wireshark, Nmap, Hydra/John, Burp Suite, OpenSSL, DVWA and CyberChef
+answers. The RSA, Diffie–Hellman and Caesar program/code sections have been left out.
+SET 1 Linux • HTTP • Nmap • Hydra • Burp • DES • SQL Injection • AES
+SET 2 Linux • DNS • Nmap • John • Burp • DVWA • AES • DES
+SET 3 Linux • TCP • Nmap • Burp • Hydra • SQL Injection • RSA (OpenSSL) • RC4
+SET 4 Linux • HTTP • Nmap • Hydra • Burp • DVWA • Hashes • Caesar (CyberChef)
+SET 5 Linux • DNS • Nmap • John • Burp • DVWA • RSA (OpenSSL) • SHA-256
+Note: The programming questions at the end of each set (RSA, Diffie–Hellman and Caesar C/C++ listings) are excluded. OpenSSL RSA and
+CyberChef Caesar tasks are retained because they are tool-based questions, not programming-code questions.
+Cyber Security Lab | Sets 1–5 | No programming code Page 2
+SET 1 – S7CSI03
+Answers are written in short, easy-to-revise steps. Use your instructor's supplied files and local lab environment.
+1. Linux Commands
+a) Remove directory recursively
+rm -r project
+Removes the directory and its contents.
+b) Show running processes
+top
+Displays currently running processes and system activity.
+c) Display CPU information
+lscpu
+Shows CPU architecture, cores and related details.
+d) Display current user
+whoami
+Prints the username of the currently logged-in user.
+2. Wireshark – HTTP
+Open the supplied capture in Wireshark. Apply a display filter, select the matching packet, then expand the named section in
+Packet Details.
+a) Machine IP, destination IPs and domains
+Use http. Select an HTTP packet → expand Internet Protocol to read Source and Destination IP. Read the domain under
+HTTP Host, or match the IP with DNS packets.
+b) HTTP request method and version
+Use http.request. Select a request → expand Hypertext Transfer Protocol → read Request Method and Request
+Version.
+c) Status code
+Use http.response. Select a response → expand HTTP → read Status Code (for example, 200 OK).
+d) Last modified time
+Select an HTTP response → expand HTTP → read the Last-Modified header.
+e) First two GET packet numbers
+Use http.request.method == "GET". Read the No. column of the first two displayed packets.
+f) Time from first GET to first response
+Note the Time values of the first GET and its corresponding response. Subtract GET time from response time. Sample:
+1.318947 − 1.245632 = 0.073315 seconds.
+g) Number of GET requests
+Apply http.request.method == "GET" and count the filtered packets. Sample count in the manual: 6.
+h) Time from first to last GET
+Use the GET filter. Subtract the first GET time from the last GET time. Sample: 1.842761 − 1.245632 = 0.597129 seconds.
+i) Server software
+Select an HTTP response and read the Server header. Sample: Apache/2.4.57 (Ubuntu).
+Remember: HTTP is an application-layer protocol. Filters narrow the packet list; Packet Details shows the selected packet's fields.
+3. Nmap
+Cyber Security Lab | Sets 1–5 | No programming code Page 3
+a) Basic scan
+nmap 192.168.225.1
+Scans the target host for commonly used ports.
+b) Scan IP range
+nmap 192.168.225.1-20
+Scans hosts from .1 through .20.
+c) Scan multiple targets
+nmap 192.168.225.1 192.168.225.2 192.168.225.3
+Scans the listed hosts.
+d) Scan ports 1–1000
+nmap -p 1-1000 192.168.225.1
+Scans only ports 1 through 1000.
+4. Hydra – Password Auditing on a Login Service
+Use only the local training login service at 127.0.0.1. Ensure the supplied wordlist and lab login details match the service.
+hydra -l student -P passwords.txt -s 5000 -t 1 -f -o found.txt -vV \\
+127.0.0.1 http-post-form \\
+"/login:username=^USER^&password=^PASS^:Invalid credentials"
+Meaning: -l = username; -P = password list; -s = service port; -t = number of tasks; -f = stop after finding a valid result; -o =
+save output; -vV = verbose output. Sample result in the manual: student / student123.
+5. Burp Suite – Repeater and Intruder
+a) Repeater
+1. Set the browser proxy to 127.0.0.1:8080 and capture a request.
+2. Right-click the request → Send to Repeater.
+3. Edit a parameter, click Send, and inspect the response.
+b) Intruder
+1. Right-click the captured request → Send to Intruder.
+2. In Positions, mark the field to test.
+3. In Payloads, load the lab wordlist.
+4. Start the test and compare response length/status. Use only the authorized lab.
+Remember: Repeater manually resends and edits a request. Intruder automates tests using selected payloads.
+6. OpenSSL – DES Encryption and Decryption
+a) Create plaintext file
+echo "Hello, this is a DES encryption example." > plain.txt\ncat plain.txt
+b) Encrypt
+openssl enc -des-cbc -e -in plain.txt -out encrypted_des.bin \\
+-K 0123456789ABCDEF -iv 1234567890ABCDEF \\
+-provider legacy -provider default
+c) Decrypt
+openssl enc -des-cbc -d -in encrypted_des.bin -out decrypted_des.txt \\
+-K 0123456789ABCDEF -iv 1234567890ABCDEF \\
+-provider legacy -provider default
+d) Verify
+cat decrypted_des.txt
+Expected plaintext: Hello, this is a DES encryption example. Use the same key and IV for decryption. DES is obsolete; this
+is a lab demonstration only.
+7. DVWA – SQL Injection
+Cyber Security Lab | Sets 1–5 | No programming code Page 4
+Open local DVWA → Vulnerabilities → SQL Injection. Use the Low security level if required by your coursework. Do not test
+public websites.
+a) Fetch details of second user
+Enter User ID: 2.
+b) Retrieve all records
+In the User ID field, enter: 1' OR '1'='1' -- -.
+c) Determine number of columns
+Try ORDER BY 1, then ORDER BY 2, then ORDER BY 3. The manual says 1 and 2 work but 3 gives an error, so the number
+of columns is 2.
+d) Current database name
+Use the manual's UNION query: 1' UNION SELECT 1, database() #. Sample result: dvwa.
+e) Usernames and password hashes
+The lab query is 1' UNION SELECT user, password FROM users #.
+f) Hash lookup
+The manual's sample MD5 hash is 5f4dcc3b5aa765d61d8327deb882cf99; its sample plaintext result is password.
+8. CyberChef – AES
+Encryption
+Add AES Encrypt to the Recipe and enter these settings:
+Key: 00112233445566778899aabbccddeeff (HEX)
+IV: 000102030405060708090a0b0c0d0e0f (HEX)
+Mode: CBC
+Input: Raw
+Output: Hex
+Input text: HELLO WORLD
+Click Bake and copy the ciphertext.
+Decryption
+Choose AES Decrypt. Keep the same key, IV and CBC mode. Set Input = Hex and Output = Raw. Paste the ciphertext and
+click Bake. Expected result: HELLO WORLD.
+Remember: For decryption, the key, IV and mode must be exactly the same as the encryption settings.
+Cyber Security Lab | Sets 1–5 | No programming code Page 5
+SET 2 – S7CSI03
+Answers are written in short, easy-to-revise steps. Use your instructor's supplied files and local lab environment.
+1. Linux Commands
+a) Display IP information
+ip addr
+Shows network interfaces and their IP addresses.
+b) Securely copy a file
+scp test.txt user@192.168.225.10:/home/user/
+Copies a file securely to the remote host.
+c) Delete a user
+sudo adduser labuser\nsudo deluser labuser
+Create the practice user first if it does not exist, then delete it.
+d) Run a command as superuser
+sudo <command>
+Runs the specified command with administrator privileges.
+2. Wireshark – DNS
+Open the supplied capture and apply the display filter dns. Select query/response packets and expand DNS, UDP and IP
+details.
+a) UDP or TCP?
+Inspect the transport protocol above DNS. Sample answer: UDP.
+b) Query destination port and response source port
+Query → UDP → Destination Port; response → UDP → Source Port. Sample: both are 53.
+c) Query destination IP and local DNS server
+Query → IPv4 → Destination. Compare it with the local DNS server in network settings. Sample: both 192.168.1.1.
+d) Query type and answer count
+Query → DNS → Queries. Sample type: A; query answer count: 0.
+e) Number/content of response answers
+Response → DNS → Answers. Sample: 2 answers: 142.250.183.14 and 142.250.183.78.
+f) OSI layer
+DNS belongs to the Application Layer (Layer 7).
+Remember: DNS commonly uses UDP port 53. A query asks for information; the response contains answer records.
+3. Nmap
+a) Detect operating system
+nmap -O 192.168.225.10
+Attempts to identify the target OS.
+b) Scan network
+nmap 192.168.225.0/24
+Scans the hosts in the /24 network.
+c) SYN scan
+nmap -sS 192.168.225.10
+Performs a TCP SYN scan.
+Cyber Security Lab | Sets 1–5 | No programming code Page 6
+d) UDP scan
+nmap -sU 192.168.225.10
+Scans UDP ports.
+4. John the Ripper – Password Auditing
+Create a lab user and prepare passwd.txt and shadow.txt with only that lab user's entries, as instructed by the supervisor.
+sudo adduser labuser
+unshadow passwd.txt shadow.txt > unshadow.txt
+john --wordlist=/usr/shared/wordlists/fastrack.txt --format=crypt unshadow.txt
+john --show unshadow.txt
+Explanation: unshadow combines the lab account's passwd and shadow entries into a format John can read. John tests
+candidate passwords from the wordlist; --show displays recovered results.
+5. Burp Suite – Comparer and Decoder
+a) Comparer
+1. Capture two responses (for example, valid and invalid lab responses).
+2. Right-click each → Send to Comparer.
+3. Open Comparer → choose Words or Bytes and inspect highlighted differences.
+b) Decoder
+1. Open Decoder and paste encoded text.
+2. Choose Decode as → Base64 / URL / HTML.
+3. Read the decoded result. Choose Encode as to reverse the operation.
+Remember: Comparer finds differences between two items. Decoder converts encoded data into a readable form or encodes it.
+6. DVWA – XSS, Command Injection and File Upload
+Use your local DVWA training site only.
+a) Reflected XSS
+Open Vulnerabilities → XSS (Reflected), enter the lab test string and submit. A browser alert should appear:
+<script>alert('XSS Test')</script>
+b) Command Injection
+Open Vulnerabilities → Command Injection. Enter the harmless local test and read the username output:
+127.0.0.1; whoami
+c) File Upload
+Create a harmless text file such as lab-test.txt. Open File Upload, choose the file, upload it and read the result. Do not
+upload a PHP web shell or executable backdoor.
+7. OpenSSL – AES Encryption and Decryption
+a) Create plaintext
+echo "Hello, this is an AES encryption example." > plain.txt\ncat plain.txt
+b) Encrypt
+openssl enc -aes-256-cbc -e -pbkdf2 -in plain.txt -out encrypted_aes.bin
+Enter a password when prompted.
+c) Decrypt
+openssl enc -aes-256-cbc -d -pbkdf2 -in encrypted_aes.bin -out decrypted_aes.txt
+Enter the same password.
+d) Verify
+cat decrypted_aes.txt
+Expected: Hello, this is an AES encryption example.
+8. CyberChef – DES
+Cyber Security Lab | Sets 1–5 | No programming code Page 7
+Encryption
+Operation: DES Encrypt
+Key: 133457799BBCDFF1 (HEX)
+IV: 0102030405060708 (HEX)
+Mode: CBC
+Input: Raw
+Output: Hex
+Text: HELLO WORLD
+Click Bake.
+Decryption
+Choose DES Decrypt. Keep the same key, IV and CBC mode. Set Input = Hex and Output = Raw. Paste ciphertext and Bake.
+Expected: HELLO WORLD.
+Remember: The encryption and decryption key/IV must match.
+Cyber Security Lab | Sets 1–5 | No programming code Page 8
+SET 3 – S7CSI03
+Answers are written in short, easy-to-revise steps. Use your instructor's supplied files and local lab environment.
+1. Linux Commands
+a) Extract tar archive
+tar -xvf archive.tar
+Extracts the contents of a .tar archive.
+b) Zip and unzip
+zip archive.zip file.txt\nunzip archive.zip
+Creates a ZIP archive and extracts it.
+c) Close terminal
+exit
+Closes the terminal session.
+d) Permissions and ownership
+chmod 755 test.sh\nchown user test.txt
+chmod changes permissions; chown changes file owner.
+2. Wireshark – TCP
+Open the supplied capture and apply filter tcp. Select packets from the same connection and expand IPv4 and TCP.
+a) Client IP and TCP port
+Select the first SYN packet. Read IPv4 Source and TCP Source Port. Sample: client 192.168.1.10:49152; destination
+142.250.183.14:80.
+b) TCP three-way handshake
+1. Client → Server: SYN\n2. Server → Client: SYN, ACK\n3. Client → Server: ACK
+Time taken
+Subtract first SYN time from third ACK time. Sample: 2.106873 − 2.104521 = 0.002352 s = 2.352 ms.
+SYN sequence number
+Select first SYN → TCP → Sequence Number. Sample value: 3478291652.
+Remember: Remember the TCP handshake as SYN → SYN-ACK → ACK.
+3. Nmap
+a) Aggressive scan
+nmap -A 192.168.225.10
+Enables OS detection, version detection, scripts and traceroute features.
+b) Ping scan / host discovery
+nmap -sn 192.168.225.0/24
+Discovers live hosts without a port scan.
+c) Service/version detection
+nmap -sV 192.168.225.10
+Attempts to identify services and their versions.
+d) UDP and host-discovery scan (as printed in set)
+nmap -sU -sP -p 53 192.168.225.10
+The supplied manual gives this exact command for the question.
+4. Burp Suite – Repeater and Decoder
+a) Repeater
+Cyber Security Lab | Sets 1–5 | No programming code Page 9
+1. Capture a request using proxy 127.0.0.1:8080.
+2. Right-click → Send to Repeater.
+3. Edit a parameter, click Send and inspect the response.
+b) Decoder
+1. Open Decoder and paste text.
+2. Choose Decode as → Base64 / URL / HTML.
+3. Use Encode as to reverse the operation.
+5. Hydra – Password Auditing
+Use only the local training service and supplied passwords.txt wordlist.
+hydra -l student -P passwords.txt -s 5000 -t 1 -f -o found.txt -vV \\
+127.0.0.1 http-post-form \\
+"/login:username=^USER^&password=^PASS^:Invalid credentials"
+Sample result in the manual: student / student123. The field names, path, port and failure message must match the local lab
+service.
+6. DVWA – SQL Injection
+Open local DVWA → Vulnerabilities → SQL Injection.
+a) Second user
+Enter User ID: 2.
+b) Retrieve all records
+Use the manual's lab input: 1' OR '1'='1' -- -.
+c) Number of columns
+Try ORDER BY 1, ORDER BY 2, then ORDER BY 3. The manual says 3 fails, so the number of columns is 2.
+d) Database name
+Manual query: 1' UNION SELECT 1, database() #. Sample: dvwa.
+e) Usernames and password hashes
+Manual query: 1' UNION SELECT user, password FROM users #.
+f) Hash lookup
+Sample MD5: 5f4dcc3b5aa765d61d8327deb882cf99; sample plaintext result: password.
+7. OpenSSL – RSA
+a) Generate private key
+openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
+b) Extract public key
+openssl pkey -in private.pem -pubout -out public.pem
+c) Create message
+echo "Hello, this is an RSA encryption example." > message.txt\ncat message.txt
+d) Encrypt using public key
+openssl pkeyutl -encrypt -pubin -inkey public.pem -in message.txt \\
+-out encrypted_rsa.bin -pkeyopt rsa_padding_mode:oaep
+The public key is used for encryption; the matching private key is needed for decryption. The supplied Set 3 question lists key
+generation and encryption.
+8. CyberChef – RC4
+Encryption
+Add RC4.
+Passphrase: SecretKey
+Input format: Latin1
+Output format: Latin1 or Hex
+Cyber Security Lab | Sets 1–5 | No programming code Page 10
+Input: HELLO WORLD
+Click Bake.
+Decryption
+Keep passphrase SecretKey. Set Input format to match the ciphertext (Hex or Latin1), Output format = Latin1. Paste
+ciphertext and Bake. Expected: HELLO WORLD.
+Remember: RC4 is obsolete; use it only for this lab demonstration.
+Cyber Security Lab | Sets 1–5 | No programming code Page 11
+SET 4 – S7CSI01
+1. Linux Commands
+a) Permissions and ownership
+chmod 755 test.sh\nchown user test.txt
+chmod changes permissions; chown changes owner.
+b) Kill a process
+kill 1234\nkill -9 1234
+Replace 1234 with the actual PID. kill requests termination; kill -9 forcefully terminates.
+c) Check host reachability
+ping 192.168.225.10
+Checks whether the host can be reached.
+d) Trace packet path
+traceroute 192.168.225.10
+Displays the network hops toward the destination.
+2. Wireshark – HTTP
+Use the supplied capture. Filter HTTP and inspect packet details.
+a) Machine IP, destination IPs and domains
+IPv4 shows source/destination; HTTP Host or DNS packets show domains. Sample: 192.168.1.10; 142.250.183.14 →
+www.google.com; 151.101.1.69 → www.cloudflare.com.
+b) Method and version
+Select request → HTTP details. Sample: GET, HTTP/1.1.
+c) Status code
+Select response → HTTP details. Sample: 200 OK.
+d) Last modified
+Select response → HTTP details → Last-Modified. Sample: Tue, 29 Sep 2026 09:14:32 GMT.
+e) First two GET packet numbers
+Filter http.request.method == "GET". Sample packet numbers: 12 and 18.
+f) First GET to first response
+Subtract the times. Sample: 0.073315 s.
+g) Number of GET requests
+Filter GET requests and count. Sample: 6.
+h) First to last GET time difference
+Subtract first GET time from last GET time. Sample: 0.597129 s.
+i) Server software
+Read the Server header. Sample: Apache/2.4.57 (Ubuntu).
+Remember: Packet numbers, IPs and times depend on the capture. Treat these as sample values and check your own PCAP.
+3. Nmap
+a) Xmas scan
+nmap -sX 192.168.225.10
+Performs a TCP Xmas scan.
+Cyber Security Lab | Sets 1–5 | No programming code Page 12
+b) TCP FIN scan
+nmap -sF 192.168.225.10
+Performs a TCP FIN scan.
+c) FTP bounce scan
+nmap -b 192.168.225.10
+The command shown in the supplied manual for the FTP bounce scan task.
+d) Host discovery
+nmap -sn 192.168.225.0/24
+Discovers live hosts in the network.
+4. Hydra – Password Auditing
+Use the local lab login service and supplied passwords.txt.
+hydra -l student -P passwords.txt -s 5000 -t 1 -f -o found.txt -vV \\
+127.0.0.1 http-post-form \\
+"/login:username=^USER^&password=^PASS^:Invalid credentials"
+Sample result: student / student123. Use only the authorized local lab service.
+5. Burp Suite – Comparer and Intruder
+a) Comparer
+1. Send two captured responses to Comparer.
+2. Open Comparer → Words or Bytes.
+3. Review highlighted differences.
+b) Intruder
+1. Send request to Intruder.
+2. In Positions, mark the field; in Payloads, load the lab wordlist.
+3. Start the test and compare response length/status. Use only the authorized lab.
+6. DVWA – XSS, Command Injection and File Upload
+a) Reflected XSS
+Open Vulnerabilities → XSS (Reflected), enter and submit the test string:
+<script>alert('XSS Test')</script>
+b) Command Injection
+Open Vulnerabilities → Command Injection and submit the local test:
+127.0.0.1; whoami
+c) File Upload
+Create a harmless text file and upload it under Vulnerabilities → File Upload. Check the result. Do not upload a PHP web
+shell.
+7. OpenSSL – Compute Hashes
+a) Create file
+echo -n "Hello World" > message.txt\ncat message.txt
+b) MD5
+openssl dgst -md5 message.txt
+Sample hash: b10a8db164e0754105b7a99be72e3fe5
+c) SHA-1
+openssl dgst -sha1 message.txt
+Sample hash: 0a4d55a8d778e5022fab701977c5d840bbc486d0
+d) SHA-256
+openssl dgst -sha256 message.txt
+Cyber Security Lab | Sets 1–5 | No programming code Page 13
+A hash produces a fixed-length digest and is one-way; it is not encryption. echo -n avoids adding a newline.
+8. CyberChef – Caesar Cipher
+Encryption
+Add the ROT13 / Caesar operation, set amount to 3, enter HELLO and click Bake. Expected: KHOOR.
+Decryption
+Set amount to -3, enter KHOOR and click Bake. Expected: HELLO.
+Remember: Positive shift moves letters forward; negative shift moves letters backward.
+Cyber Security Lab | Sets 1–5 | No programming code Page 14
+SET 5 – S7CSI01
+Answers are written in short, easy-to-revise steps. Use your instructor's supplied files and local lab environment.
+1. Linux Commands
+a) Display IP information
+ip addr
+Shows network interfaces and IP addresses.
+b) Show logged-in users
+who
+Lists users currently logged in.
+c) Close terminal
+exit
+Closes the terminal.
+d) Check host reachability
+ping 192.168.225.10
+Checks whether the host responds to network packets.
+2. Wireshark – DNS
+Open the supplied capture and apply filter dns.
+a) UDP or TCP?
+Inspect the transport protocol. Sample: UDP.
+b) Query destination port and response source port
+Inspect UDP fields in query and response. Sample: 53 and 53.
+c) Query IP vs local DNS server
+Inspect IPv4 Destination and compare with local DNS setting. Sample: both 192.168.1.1.
+d) Query type and answers
+Query details: Type A; answer count 0.
+e) Number and content of answers
+Response → DNS Answers. Sample: 2 IPv4 addresses: 142.250.183.14 and 142.250.183.78.
+f) OSI layer
+DNS is at the Application Layer (Layer 7).
+3. Nmap
+a) Scan an IP range
+nmap 192.168.225.1-20
+Scans hosts in the specified range.
+b) SYN scan
+nmap -sS 192.168.225.10
+Performs a TCP SYN scan.
+c) Service/version detection
+nmap -sV 192.168.225.10
+Attempts to identify services and versions.
+d) Scan ports 1–1000
+nmap -p 1-1000 192.168.225.1
+Cyber Security Lab | Sets 1–5 | No programming code Page 15
+Scans ports 1 through 1000.
+4. John the Ripper – Password Auditing
+Create the practice user and prepare its passwd/shadow entries as directed by your supervisor.
+sudo adduser labuser
+unshadow passwd.txt shadow.txt > unshadow.txt
+john --wordlist=/usr/shared/wordlists/fastrack.txt --format=crypt unshadow.txt
+john --show unshadow.txt
+John checks the authorized lab hash against candidate passwords in the wordlist. john --show displays recovered results.
+5. Burp Suite – Comparer and Intruder
+a) Comparer
+1. Send two responses to Comparer.
+2. Open Comparer → Words or Bytes.
+3. Review highlighted differences.
+b) Intruder
+1. Send request to Intruder.
+2. Positions: mark the field; Payloads: load the wordlist.
+3. Start the test and compare response length/status. Use only the authorized lab.
+6. DVWA – XSS, Command Injection and File Upload
+a) Reflected XSS
+Open Vulnerabilities → XSS (Reflected), enter and submit:
+<script>alert('XSS Test')</script>
+b) Command Injection
+Open Vulnerabilities → Command Injection. Enter the local test and read the result:
+127.0.0.1; whoami
+c) File Upload
+Upload a harmless text file in Vulnerabilities → File Upload and check the result. Do not upload a PHP web shell.
+7. OpenSSL – RSA
+a) Generate private key
+openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
+b) Extract public key
+openssl pkey -in private.pem -pubout -out public.pem
+c) Create message
+echo "Hello, this is an RSA encryption example." > message.txt\ncat message.txt
+d) Encrypt message
+openssl pkeyutl -encrypt -pubin -inkey public.pem -in message.txt \\
+-out encrypted_rsa.bin -pkeyopt rsa_padding_mode:oaep
+The public key encrypts the message. The matching private key is needed to decrypt it. The supplied Set 5 question lists key
+generation and encryption.
+8. CyberChef – SHA-256
+1. Add SHA2 to the Recipe.
+2. Set Size = 256 and Rounds = 64.
+3. Enter HELLO WORLD and click Bake.
+Sample output from the manual:
+787ec76dcafd20c1908eb0936a12f91edd105ab5cd7ecc2b1ae2032648345dff
+SHA-256 is a one-way hash. The same exact input produces the same digest.
+Cyber Security Lab | Sets 1–5 | No programming code Page 16
+FINAL QUICK REVISION
+Topic Quick memory point
+Linux whoami = current user; lscpu = CPU; ip addr = IP; chmod = permissions; chown = owner;
+ping = reachability; traceroute = route.
+Wireshark HTTP = http; DNS = dns; TCP = tcp; GET = http.request.method == "GET"; DNS commonly
+uses UDP port 53; DNS = Layer 7.
+Nmap -O = OS; -p = ports; -sS = SYN; -sU = UDP; -sV = service/version; -A = aggressive; -sn =
+host discovery; /24 = network.
+Hydra / John Hydra tests a lab login service with a wordlist; John audits password hashes using a wordlist.
+Burp Suite Repeater = resend/edit; Intruder = automated payload testing; Comparer = compare;
+Decoder = encode/decode.
+OpenSSL DES/AES = encryption; RSA = public/private key cryptography; MD5/SHA-1/SHA-256 = hash
+functions.
+DVWA SQLi = database query vulnerability; XSS = script injection; Command Injection = OS
+command input; File Upload = upload validation.
+CyberChef AES/DES/RC4 = cipher operations; Caesar = letter shifting; SHA2 Size 256 = SHA-256
+hash.
+Important exam notes
+• Wireshark packet numbers, IPs, timestamps, headers and DNS answers depend on the supplied capture. Use the sample values only if they
+match your capture.
+• Use Nmap, Hydra, John and Burp only on systems and accounts authorized for coursework.
+• Use DVWA on localhost or the instructor's isolated lab only.
+• DES and RC4 are obsolete algorithms; retain them for lab practice, not real-world security.
+
+
+
+https://chatgpt.com/c/6b20d32c-f1b4-83e8-a422-7f650f63b0e3
